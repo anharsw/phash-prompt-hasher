@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { defaultOptions, normalizeBody } from "../src/normalize.ts";
-import { digest, hashPrompt, toJsonLine } from "../src/hash.ts";
+import { digest, hashPrompt, shortDigest, toJsonLine } from "../src/hash.ts";
 import { parseArgs } from "../src/cli.ts";
 
 const SAMPLE = [
@@ -54,6 +54,12 @@ test("json line carries the full digest", () => {
   const parsed = JSON.parse(toJsonLine(record)) as Record<string, unknown>;
   assert.equal(parsed.body_hash, digest("hello"));
   assert.equal(parsed.path, "prompts/log-summary.md");
+});
+
+test("short digest clamps narrow widths", () => {
+  const hex = digest("prompt body");
+  assert.equal(shortDigest(hex, 2).length, 6);
+  assert.equal(shortDigest(hex, 500).length, 64);
 });
 
 test("cli defaults are stable", () => {
